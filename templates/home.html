@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app">
+  <aside>
+    <div class="brand">Link<b>Vault</b></div>
+    <nav>
+      <a href="{{ url_for('home') }}">Все ссылки <span>{{ total }}</span></a>
+      <a href="{{ url_for('home', pinned=1) }}">Закреплённые <span>{{ pins }}</span></a>
+    </nav>
+
+    <h4>Коллекции</h4>
+    {% for c in cols %}
+    <div class="row">
+      <a href="{{ url_for('home', col=c.id) }}"><i style="background:{{ c.color }}"></i>{{ c.name }}<span>{{ c.n }}</span></a>
+      <form method="post" action="{{ url_for('del_collection', id=c.id) }}"><button class="x" title="Удалить коллекцию">×</button></form>
+    </div>
+    {% endfor %}
+    <form method="post" action="{{ url_for('add_collection') }}" class="mini">
+      <input name="name" placeholder="Новая коллекция" required>
+      <input type="color" name="color" value="#ff5a1f" aria-label="Цвет">
+      <button class="btn">+</button>
+    </form>
+
+    <h4>Теги</h4>
+    <div class="tags">
+      {% for t, n in tags.items() %}<a href="{{ url_for('home', tag=t) }}">#{{ t }} {{ n }}</a>{% else %}<span class="mut">Тегов пока нет</span>{% endfor %}
+    </div>
+
+    <div class="foot">
+      <span>{{ session.user }}</span>
+      <a href="{{ url_for('export') }}">Экспорт</a>
+      <a href="{{ url_for('logout') }}">Выйти</a>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <form method="get"><input name="q" value="{{ q }}" placeholder="Поиск по названию, адресу и заметкам"></form>
+      <button class="btn" onclick="document.getElementById('add').showModal()">Сохранить ссылку</button>
+    </header>
+
+    <h1>{% if tag %}#{{ tag }}{% elif pinned %}Закреплённые{% elif q %}Результаты поиска{% else %}Хранилище{% endif %}</h1>
+
+    <ul class="ledger">
+      {% for l in links %}
+      <li>
+        <img src="https://www.google.com/s2/favicons?domain={{ l.url|domain }}&sz=64" alt="" width="32" height="32">
+        <div class="body">
+          <a class="title" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a>
+          <div class="mut">{{ l.url|domain }} · {{ l.created[:10] }}{% if l.cname %} · <i class="dot" style="background:{{ l.ccolor }}"></i>{{ l.cname }}{% endif %}</div>
+          {% if l.note %}<p>{{ l.note }}</p>{% endif %}
+          {% if l.tags %}<div class="tags">{% for t in l.tags.split(',') %}<a href="{{ url_for('home', tag=t) }}">#{{ t }}</a>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="acts">
+          <form method="post" action="{{ url_for('pin', id=l.id) }}"><button>{{ 'Открепить' if l.pinned else 'Закрепить' }}</button></form>
+          <form method="post" action="{{ url_for('delete', id=l.id) }}" onsubmit="return confirm('Удалить ссылку?')"><button>Удалить</button></form>
+        </div>
+      </li>
+      {% else %}
+      <li class="empty">Здесь пусто. Нажми «Сохранить ссылку», чтобы добавить первую.</li>
+      {% endfor %}
+    </ul>
+  </main>
+</div>
+
+<dialog id="add">
+  <form method="post" action="{{ url_for('add') }}" class="panel">
+    <h2>Сохранить ссылку</h2>
+    <input name="url" placeholder="Адрес, например example.com" required>
+    <input name="title" placeholder="Название (если пусто, возьмём со страницы)">
+    <textarea name="note" rows="2" placeholder="Заметка"></textarea>
+    <input name="tags" placeholder="Теги через запятую">
+    <select name="collection_id">
+      <option value="">Без коллекции</option>
+      {% for c in cols %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+    <div class="btns">
+      <button class="btn">Сохранить</button>
+      <button type="button" class="ghost" onclick="this.closest('dialog').close()">Отмена</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth">
+  <form method="post" class="panel">
+    <div class="brand">Link<b>Vault</b></div>
+    <h2>{{ 'Вход' if mode == 'login' else 'Создать аккаунт' }}</h2>
+    <input name="username" placeholder="Логин" required minlength="3" autofocus>
+    <input name="password" type="password" placeholder="Пароль" required minlength="6">
+    <button class="btn">{{ 'Войти' if mode == 'login' else 'Создать аккаунт' }}</button>
+    <p class="mut">
+      {% if mode == 'login' %}Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+      {% else %}Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>{% endif %}
+    </p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+linkvault.db
+__pycache__/
+.venv/
+.vscode/
